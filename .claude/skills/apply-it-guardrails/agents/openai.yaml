@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apply-It Guardrails"
+  short_description: "Safety rules for apply-it work"
+  default_prompt: "Use $apply-it-guardrails before editing protected files or running shell commands."

@@ -1,0 +1,8 @@
+{
+  "_comment": "Paths (matched as suffixes, / normalized) that guardrails.py blocks writes to.",
+  "_note": "profile/cv_master.md is NOT here — protect_master.py routes it to an approval prompt instead of a hard block.",
+  "blocked_write_suffixes": [
+    ".git/config",
+    "skills-lock.json"
+  ]
+}

@@ -1,0 +1,61 @@
+/* apply-it design tokens — modern webapp identity: one indigo brand hue, neutral slate
+   surfaces, soft shapes. Dark is the default; [data-theme="light"] overrides. */
+:root {
+  --font-display: "Inter", "Segoe UI Variable Display", "Segoe UI Variable Text", system-ui, -apple-system, "SF Pro Display", Roboto, sans-serif;
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", ui-monospace, "SF Mono", Consolas, "Roboto Mono", monospace;
+
+  /* brand carries interactive identity; --brand-strong is the fill for solid controls —
+     #6366F1 with white text is 4.47:1 (just under AA), #4F46E5 clears 6.2:1 */
+  --brand: #6366F1;
+  --brand-strong: #4F46E5;
+  --brand-contrast: #FFFFFF;
+
+  /* status hues stay semantic-only (emerald = PASS); the brand hue owns everything else */
+  --pass: #34D399; --active: var(--brand); --attention: #FBBF24; --fail: #F87171; --info: #60A5FA;
+  --pass-ink: #34D399; --fail-ink: #F87171; --attention-ink: #FBBF24; --info-ink: #60A5FA;
+
+  /* --muted #94A3B8 clears 4.5:1 AA on --bg, --surface, and --raised (6.2:1 worst case) */
+  --bg: #0B0F1A; --surface: #111827; --raised: #1A2233; --line: #232D42; --text: #F1F5F9; --muted: #94A3B8; --grid: transparent;
+  /* board column zone: dedicated token — a --raised/--bg blend can't produce a perceptible
+     step in light theme, where those two are only ~3 RGB points apart */
+  --col-bg: #141C2B;
+
+  --text-2xs: 11px; --text-xs: 12px; --text-sm: 13px; --text-base: 15px; --text-lg: 17px; --text-xl: 24px; --text-2xl: 30px;
+
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px; --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+
+  /* motion: reference these instead of hardcoding durations, so reduced-motion + tuning stay central */
+  --duration-fast: 120ms; --duration-base: 200ms; --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+
+  --shadow-rest: 0 1px 3px rgb(0 0 0 / .12), 0 1px 2px rgb(0 0 0 / .08);
+  --shadow-hover: 0 6px 20px -6px color-mix(in oklch, CanvasText 25%, transparent);
+  --shadow-modal: 0 24px 60px -12px rgb(0 0 0 / .6);
+  --scrim: color-mix(in oklch, #050912 62%, transparent);
+}
+[data-theme="light"] {
+  --bg: #F8FAFC; --surface: #FFFFFF; --raised: #F1F5F9; --line: #E2E8F0; --text: #0F172A; --muted: #5A6B88; --grid: #E7ECF3;
+  --col-bg: #EAEFF5;
+  --brand: #4F46E5; --brand-strong: #4338CA;
+  --pass-ink: #0B7A4F; --fail-ink: #C4342F; --attention-ink: #8A5A0C; --info-ink: #1D4ED8;
+  --shadow-modal: 0 24px 60px -12px rgb(15 23 42 / .28);
+  --scrim: color-mix(in oklch, #0F172A 42%, transparent);
+}
+
+* { box-sizing: border-box; scrollbar-width: thin; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+::placeholder { color: var(--muted); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+body {
+  margin: 0;
+  font: var(--text-base)/1.55 var(--font-sans);
+  color: var(--text);
+  background-color: var(--bg);
+}
+a { color: var(--info-ink); }

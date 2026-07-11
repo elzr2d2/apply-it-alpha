@@ -1,0 +1,35 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "sh .claude/hooks/run_hook.sh session_context.py" } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [
+          { "type": "command", "command": "sh .claude/hooks/run_hook.sh dumbzone_detector.py" },
+          { "type": "command", "command": "sh .claude/hooks/run_hook.sh token_guard.py" }
+      ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Write|Edit",
+        "hooks": [
+          { "type": "command", "command": "sh .claude/hooks/run_hook.sh protect_master.py" },
+          { "type": "command", "command": "sh .claude/hooks/run_hook.sh guardrails.py" }
+        ] },
+      { "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "sh .claude/hooks/run_hook.sh no_autosubmit.py" },
+          { "type": "command", "command": "sh .claude/hooks/run_hook.sh no_render_offscope.py" }
+        ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Write|Edit",
+        "hooks": [
+          { "type": "command", "command": "sh .claude/hooks/run_hook.sh rebuild_dashboard.py" },
+          { "type": "command", "command": "sh .claude/hooks/run_hook.sh capture_episode.py" }
+        ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "sh .claude/hooks/run_hook.sh stop_dumbzone_handoff.py" } ] }
+    ]
+  }
+}

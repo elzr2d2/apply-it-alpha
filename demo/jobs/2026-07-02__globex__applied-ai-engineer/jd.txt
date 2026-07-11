@@ -1,0 +1,28 @@
+SAMPLE DATA — fictional job description for the apply-it demo pack. Globex is not a real
+company; this posting was written for demo purposes only.
+
+Applied AI Engineer
+Company: Globex (fictional) — Platform engineering, internal AI tooling
+Location: Remote (demo)
+Source: apply-it demo pack (not a real listing; no real URL was fetched)
+
+About the Role
+Globex's Platform team is looking for an Applied AI Engineer to build agentic automation for
+our internal SDLC tooling: ticket triage, RCA assistance, and code-review support. You will
+design AI skills and lifecycle hooks, wire them into our CI/CD pipeline, and keep a human
+reviewer in the loop for every action that touches production.
+
+What You'll Do
+- Design and build agentic workflows that turn ticket/issue context into planned, reviewed
+  automation tasks
+- Build reusable AI skills, lifecycle hooks, and escalation gates for safer AI-assisted automation
+- Maintain Python/pytest and Playwright/TypeScript test frameworks supporting the tooling
+- Partner with engineering leads to keep human approval gates in every automated workflow
+
+Requirements
+- 3+ years building automation, tooling, or QE systems
+- Hands-on experience with agentic AI workflows, prompt engineering, or AI-assisted development
+- Strong Python skills; comfortable with REST APIs and CI/CD
+- Experience with human-in-the-loop review gates for automated systems
+
+SAMPLE DATA — end of fictional job description. apply-it-public demo.

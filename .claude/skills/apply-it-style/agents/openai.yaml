@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apply-It Style"
+  short_description: "House coding style for apply-it"
+  default_prompt: "Use $apply-it-style to write or review apply-it code in the house style."

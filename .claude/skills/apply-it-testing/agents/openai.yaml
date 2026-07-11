@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apply-It Testing"
+  short_description: "Pytest and oracle testing for apply-it"
+  default_prompt: "Use $apply-it-testing to add or repair apply-it tests."

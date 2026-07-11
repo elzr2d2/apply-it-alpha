@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apply-It Build"
+  short_description: "Codex implementation workflow for apply-it"
+  default_prompt: "Use $apply-it-build to implement the current apply-it task with tests and guardrails."

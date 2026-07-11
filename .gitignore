@@ -1,0 +1,20 @@
+.env
+__pycache__/
+*.pyc
+.DS_Store
+.tmp/
+/jobs/
+/profile/
+.planning/
+.gstack/
+# webapp runtime SQLite db (regenerated from demo data on boot)
+**/.webapp/
+# webapp default data root (auto-created empty on first boot; PII-risk surface, never tracked)
+/webapp/data/
+.claude/skills/ui-ux-pro-max/
+# agentic loop run dirs (status.json, handoff.md, iter logs) — outside .claude/ so
+# headless iterations can write here (harness denies all writes under .claude/)
+/.loop-runs/
+node_modules/
+/webapp/frontend/dist/
+*.tsbuildinfo

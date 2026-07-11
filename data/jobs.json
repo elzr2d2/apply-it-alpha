@@ -1,0 +1,131 @@
+[
+  {
+    "id": "2026-07-06__northwind__ai-engineer",
+    "company": "Northwind Analytics",
+    "role": "AI Engineer",
+    "source": "demo",
+    "url": "https://example.com/careers/northwind-ai-engineer",
+    "date_found": "2026-07-06",
+    "match_score": null,
+    "decision": null,
+    "status": "found",
+    "status_history": [
+      { "status": "found", "date": "2026-07-06" }
+    ],
+    "next_action": "",
+    "next_action_date": null,
+    "notes": "SAMPLE DATA — fictional posting for the apply-it demo board. Not a real job, company, or person.",
+    "files": {}
+  },
+  {
+    "id": "2026-07-02__globex__applied-ai-engineer",
+    "company": "Globex",
+    "role": "Applied AI Engineer",
+    "source": "demo",
+    "url": "https://example.com/careers/globex-applied-ai-engineer",
+    "date_found": "2026-07-01",
+    "match_score": 78,
+    "decision": "apply",
+    "status": "to_apply",
+    "status_history": [
+      { "status": "found", "date": "2026-07-01" },
+      { "status": "to_apply", "date": "2026-07-02" }
+    ],
+    "next_action": "Alex reviews final CV + cover letter; approve before any submit",
+    "next_action_date": null,
+    "notes": "SAMPLE DATA — fictional posting for the apply-it demo board; showcases the full per-job artifact pipeline (analysis, tailored CV, cover letter) awaiting human approval before submission.",
+    "files": {
+      "jd": "jobs/2026-07-02__globex__applied-ai-engineer/jd.txt",
+      "analysis": "jobs/2026-07-02__globex__applied-ai-engineer/analysis.md",
+      "cv_tailored": "jobs/2026-07-02__globex__applied-ai-engineer/cv_tailored.md",
+      "cover_letter": "jobs/2026-07-02__globex__applied-ai-engineer/cover_letter.md"
+    },
+    "positioning_mode": "AI SDLC / DevTools",
+    "positioning_confidence": 0.74,
+    "positioning_runner_up": "AI Platform / Internal Tools",
+    "positioning_why": "SAMPLE DATA — illustrative positioning rationale for the demo pack; not a real analysis."
+  },
+  {
+    "id": "2026-06-24__umbrella__ai-automation-engineer",
+    "company": "Umbrella Corp",
+    "role": "AI Automation Engineer",
+    "source": "demo",
+    "url": "https://example.com/careers/umbrella-ai-automation-engineer",
+    "date_found": "2026-06-20",
+    "match_score": 66,
+    "decision": "apply",
+    "status": "waiting",
+    "status_history": [
+      { "status": "found", "date": "2026-06-20" },
+      { "status": "to_apply", "date": "2026-06-21" },
+      { "status": "applied", "date": "2026-06-22" },
+      { "status": "waiting", "date": "2026-06-24" }
+    ],
+    "next_action": "Follow up if no response by 2026-07-08",
+    "next_action_date": "2026-07-08",
+    "notes": "SAMPLE DATA — fictional posting for the apply-it demo board; application submitted, awaiting recruiter response.",
+    "files": {}
+  },
+  {
+    "id": "2026-06-18__contoso__senior-ai-engineer",
+    "company": "Contoso",
+    "role": "Senior AI Engineer",
+    "source": "demo",
+    "url": "https://example.com/careers/contoso-senior-ai-engineer",
+    "date_found": "2026-06-10",
+    "match_score": 74,
+    "decision": "apply",
+    "status": "interview",
+    "status_history": [
+      { "status": "found", "date": "2026-06-10" },
+      { "status": "to_apply", "date": "2026-06-12" },
+      { "status": "applied", "date": "2026-06-14" },
+      { "status": "interview", "date": "2026-06-18" }
+    ],
+    "next_action": "Prepare for technical interview round",
+    "next_action_date": "2026-06-25",
+    "notes": "SAMPLE DATA — fictional posting for the apply-it demo board; interview scheduled.",
+    "files": {}
+  },
+  {
+    "id": "2026-06-12__initech__genai-platform-engineer",
+    "company": "Initech",
+    "role": "GenAI Platform Engineer",
+    "source": "demo",
+    "url": "https://example.com/careers/initech-genai-platform-engineer",
+    "date_found": "2026-06-01",
+    "match_score": 82,
+    "decision": "apply",
+    "status": "offer",
+    "status_history": [
+      { "status": "found", "date": "2026-06-01" },
+      { "status": "to_apply", "date": "2026-06-03" },
+      { "status": "applied", "date": "2026-06-05" },
+      { "status": "interview", "date": "2026-06-09" },
+      { "status": "offer", "date": "2026-06-12" }
+    ],
+    "next_action": "Review offer terms and respond",
+    "next_action_date": "2026-06-19",
+    "notes": "SAMPLE DATA — fictional posting for the apply-it demo board; offer extended.",
+    "files": {}
+  },
+  {
+    "id": "2026-06-15__wonka__ml-research-engineer",
+    "company": "Wonka Labs",
+    "role": "ML Research Engineer",
+    "source": "demo",
+    "url": "https://example.com/careers/wonka-ml-research-engineer",
+    "date_found": "2026-06-14",
+    "match_score": 38,
+    "decision": "skip",
+    "status": "skipped",
+    "status_history": [
+      { "status": "found", "date": "2026-06-14" },
+      { "status": "skipped", "date": "2026-06-15" }
+    ],
+    "next_action": "",
+    "next_action_date": null,
+    "notes": "SAMPLE DATA — fictional posting for the apply-it demo board; skipped — role requires deep ML research / model-training experience the demo persona's master CV does not support (realism-over-comfort verdict, no inflation).",
+    "files": {}
+  }
+]

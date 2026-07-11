@@ -1,0 +1,29 @@
+{
+  "id": "2026-07-02__globex__applied-ai-engineer",
+  "company": "Globex",
+  "role": "Applied AI Engineer",
+  "source": "demo",
+  "url": "https://example.com/careers/globex-applied-ai-engineer",
+  "date_found": "2026-07-01",
+  "match_score": 78,
+  "decision": "apply",
+  "status": "to_apply",
+  "status_history": [
+    { "status": "found", "date": "2026-07-01" },
+    { "status": "to_apply", "date": "2026-07-02" }
+  ],
+  "next_action": "Alex reviews final CV + cover letter; approve before any submit",
+  "next_action_date": null,
+  "notes": "SAMPLE DATA — fictional posting for the apply-it demo board; showcases the full per-job artifact pipeline (analysis, tailored CV, cover letter) awaiting human approval before submission.",
+  "files": {
+    "jd": "jobs/2026-07-02__globex__applied-ai-engineer/jd.txt",
+    "analysis": "jobs/2026-07-02__globex__applied-ai-engineer/analysis.md",
+    "cv_tailored": "jobs/2026-07-02__globex__applied-ai-engineer/cv_tailored.md",
+    "cover_letter": "jobs/2026-07-02__globex__applied-ai-engineer/cover_letter.md"
+  },
+  "positioning_mode": "AI SDLC / DevTools",
+  "positioning_confidence": 0.74,
+  "positioning_runner_up": "AI Platform / Internal Tools",
+  "positioning_why": "SAMPLE DATA — illustrative positioning rationale for the demo pack; not a real analysis.",
+  "truth_audit": "PASS"
+}

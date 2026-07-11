@@ -1,0 +1,293 @@
+/* Component classes shared across all views. Components apply these classnames rather than
+   defining their own CSS, so the fanned-out views stay visually consistent. */
+
+/* --- shell ------------------------------------------------------------- */
+.app { min-height: 100dvh; display: flex; flex-direction: column; }
+.app-header {
+  display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; row-gap: var(--space-2);
+  padding: 14px 24px; border-bottom: 1px solid var(--line);
+  background: color-mix(in oklch, var(--surface) 82%, transparent);
+  position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+}
+.app-header h1 { font: 600 18px/1.25 var(--font-display); letter-spacing: -.02em; margin: 0; }
+/* brand lockup: icon mark from the apply-it logo + wordmark; mark carries the identity, text stays crisp */
+.brand { display: inline-flex; align-items: center; gap: var(--space-2); text-decoration: none; flex-shrink: 0; }
+.brand-mark { width: 28px; height: 28px; display: block; flex: 0 0 auto; }
+.brand-name { color: var(--text); white-space: nowrap; }
+.brand-name .accent { color: var(--muted); font-weight: 500; }
+.app-header .spacer { flex: 1; }
+.nav { display: flex; gap: 6px; }
+.tab {
+  display: inline-flex; align-items: center; padding: 8px 14px; border-radius: var(--radius-md);
+  cursor: pointer; color: var(--muted); font: 500 14px/1 var(--font-sans);
+  background: none; border: 1px solid transparent; text-decoration: none;
+}
+.tab:hover { color: var(--text); background: var(--raised); }
+.tab:active { transform: scale(.98); }
+.tab.active { background: var(--surface); color: var(--text); border-color: var(--line); box-shadow: var(--shadow-rest); }
+.main { padding: 24px; flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; }
+
+/* --- page header -------------------------------------------------------- */
+.page-header { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-5); }
+.page-title { margin: 0; font: 600 var(--text-xl)/1.2 var(--font-display); letter-spacing: -.02em; }
+.page-sub { color: var(--muted); margin-top: 2px; }
+.page-actions { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin-left: auto; }
+
+/* --- buttons ----------------------------------------------------------- */
+.btn {
+  background: var(--raised); color: var(--text); border: 1px solid var(--line);
+  border-radius: var(--radius-md); padding: 8px 14px; cursor: pointer;
+  font: 500 14px/1 var(--font-sans);
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn:hover { border-color: color-mix(in oklch, var(--brand) 45%, var(--line)); }
+.btn-primary { background: var(--brand-strong); color: var(--brand-contrast); border-color: transparent; font-weight: 600; }
+.btn-danger { background: var(--fail-ink); color: var(--bg); border-color: transparent; font-weight: 600; }
+/* solid fills keep their border invisible on hover (generic .btn:hover would paint an indigo
+   ring on the red danger button); hover cue is brightness instead */
+.btn-primary:hover, .btn-danger:hover { border-color: transparent; filter: brightness(1.08); }
+.btn-ghost { background: none; }
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; padding: 8px; color: var(--muted); }
+.btn-icon:hover { color: var(--text); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* --- board ------------------------------------------------------------- */
+/* Edge fade signals there are more columns off-screen in either scroll direction. Static (not
+   scroll-position-aware) by design — keeps the affordance dependency-free and JS-idle. */
+.board {
+  display: flex; gap: var(--space-3); overflow-x: auto; padding-bottom: 8px; align-items: flex-start;
+  mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+}
+/* columns read as zones, not boxes: subtle bg tint, no hard border. The transparent border
+   keeps the drag-over border-color swap from shifting layout. */
+.col {
+  min-width: 250px; max-width: 280px;
+  background: var(--col-bg);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg); padding: 10px; flex: 0 0 auto;
+}
+.col-head {
+  display: flex; align-items: center; gap: 8px; margin: 2px 4px 10px;
+  font: 600 13px/1 var(--font-sans); color: var(--muted);
+}
+.col-head .n {
+  background: var(--raised); border-radius: var(--radius-pill); padding: 2px 9px; margin-left: auto;
+  font-variant-numeric: tabular-nums; color: var(--text); font-size: var(--text-xs);
+}
+.col.drag-over {
+  background: color-mix(in oklch, var(--active) 10%, var(--surface));
+  border-color: color-mix(in oklch, var(--active) 45%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--active) 35%, transparent);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px; margin: 8px 0; font-size: 13px; cursor: pointer;
+  box-shadow: var(--shadow-rest);
+  transition: box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+.card:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); }
+.card:active { transform: scale(.98); }
+.card.dragging { opacity: .5; }
+.card.syncing { opacity: .85; }
+.card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.card-head > div { min-width: 0; }
+/* company-initial avatar: decorative anchor for scanning; brand-tinted, never a focus stop */
+.avatar {
+  width: 32px; height: 32px; border-radius: var(--radius-md); flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 600 14px/1 var(--font-display);
+  background: color-mix(in oklch, var(--brand) 20%, var(--raised));
+  color: var(--text);
+}
+.card-title { font: 600 14px/1.3 var(--font-display); letter-spacing: -.02em; color: var(--text); }
+.card-sub { color: var(--muted); font-size: var(--text-xs); margin-top: 2px; }
+.card-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+/* keyboard-accessible "Move to…" status control on each board card (WCAG 2.1.1 alt to drag) */
+.card-move {
+  margin-top: 10px; width: 100%; padding: 5px 8px; font: 500 var(--text-xs)/1.2 var(--font-sans);
+  color: var(--muted); background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-md); cursor: pointer;
+}
+
+/* --- chips / badges ---------------------------------------------------- */
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font: 500 var(--text-xs)/1.4 var(--font-sans);
+  padding: 3px 9px; border-radius: var(--radius-pill); background: var(--raised);
+  color: var(--muted); border: 1px solid var(--line);
+}
+.chip.on { color: var(--pass-ink); border-color: color-mix(in oklch, var(--pass) 40%, var(--line)); }
+/* "not yet" cue is a dashed border, NOT reduced opacity — opacity:.6 dropped --muted below the
+   4.5:1 AA text minimum (WCAG 1.4.3). --muted at full opacity clears 4.5:1 in both themes. */
+.chip.off { color: var(--muted); border-style: dashed; }
+.chip-guardrail { color: var(--info-ink); border-color: color-mix(in oklch, var(--info) 40%, var(--line)); }
+.chip-syncing { color: var(--info-ink); border-color: color-mix(in oklch, var(--info) 40%, var(--line)); }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--radius-pill);
+  font: 600 var(--text-xs)/1.4 var(--font-sans);
+}
+.badge.pass { color: var(--pass-ink); background: color-mix(in oklch, var(--pass) 15%, transparent); }
+.badge.fail { color: var(--fail-ink); background: color-mix(in oklch, var(--fail) 15%, transparent); }
+.badge.pending { color: var(--attention-ink); background: color-mix(in oklch, var(--attention) 15%, transparent); }
+.score { font: 600 14px/1 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--text); }
+
+/* --- panels / layout --------------------------------------------------- */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 16px; }
+.panel h2 { margin: 0 0 12px; font: 600 16px/1.3 var(--font-display); letter-spacing: -.01em; }
+.panel h3 { margin: 0 0 8px; font: 600 13px/1.2 var(--font-sans); color: var(--muted); }
+.review-grid { display: grid; grid-template-columns: 1fr 360px; gap: 16px; align-items: start; }
+/* sidebar sticks below the sticky app header; scrolls internally when taller than the viewport.
+   --header-h is kept current by a ResizeObserver in App.tsx, so a wrapped (taller) header
+   can't overlap the sticky sidebar. */
+.review-side {
+  position: sticky; top: calc(var(--header-h, 61px) + 12px);
+  max-height: calc(100dvh - var(--header-h, 61px) - 28px); overflow-y: auto;
+}
+@media (max-width: 900px) {
+  .review-grid { grid-template-columns: 1fr; }
+  .review-side { position: static; max-height: none; overflow-y: visible; }
+  /* stacked stats: side dividers would orphan on wrapped rows */
+  .metrics { flex-direction: column; gap: var(--space-3); }
+  .metric + .metric { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: var(--space-3); }
+}
+/* borderless stat row: numbers carry the weight, hairline dividers separate stats */
+.metrics { display: flex; gap: var(--space-6); flex-wrap: wrap; }
+.metric { min-width: 0; }
+.metric + .metric { border-left: 1px solid var(--line); padding-left: var(--space-6); }
+.metric .v { font: 700 26px/1.1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.metric .l { font-size: var(--text-xs); color: var(--muted); margin-top: 4px; }
+.muted { color: var(--muted); }
+.list-clean { margin: 0; padding-left: 18px; }
+.list-clean li { margin: 4px 0; }
+.back-link { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0; margin-bottom: 12px; }
+
+/* --- diff -------------------------------------------------------------- */
+.diff { font: 12px/1.6 var(--font-mono); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+.diff-line { padding: 1px 10px; white-space: pre-wrap; word-break: break-word; }
+.diff-line.equal { color: var(--muted); }
+.diff-line.add { background: color-mix(in oklch, var(--pass) 14%, transparent); color: var(--pass-ink); }
+.diff-line.del { background: color-mix(in oklch, var(--fail) 14%, transparent); color: var(--fail-ink); text-decoration: line-through; }
+.diff-line.rewrite-before { background: color-mix(in oklch, var(--fail) 10%, transparent); color: var(--fail-ink); text-decoration: line-through; }
+.diff-line.rewrite-after { background: color-mix(in oklch, var(--pass) 10%, transparent); color: var(--pass-ink); }
+/* changed words carry emphasis via weight + full-contrast text; the hue lives in the tint.
+   Ink-on-same-hue-tint compounded below 4.5:1 (WCAG 1.4.3) in both themes — keep color: var(--text). */
+.word-del { background: color-mix(in oklch, var(--fail) 35%, transparent); color: var(--text); font-weight: 600; text-decoration: line-through; border-radius: 2px; }
+.word-add { background: color-mix(in oklch, var(--pass) 35%, transparent); color: var(--text); font-weight: 600; border-radius: 2px; }
+.diff-stat { display: flex; gap: 12px; font: 600 12px/1 var(--font-mono); margin-bottom: 8px; }
+
+/* --- evidence ---------------------------------------------------------- */
+.claim { padding: 8px 10px; border-left: 3px solid var(--line); margin: 6px 0; font-size: 13px; }
+.claim.supported { border-left-color: var(--pass); }
+.claim.unsupported { border-left-color: var(--fail); }
+.claim .src { font-size: var(--text-2xs); color: var(--muted); margin-top: 2px; }
+
+/* --- revisions ----------------------------------------------------------- */
+.revision-list { list-style: none; margin: 0; padding: 0; }
+.revision-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px; border-left: 3px solid var(--line); margin: 6px 0; font-size: 13px;
+}
+.revision-row .rev-no { font: 600 13px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+
+/* --- chat -------------------------------------------------------------- */
+.chatdock { display: flex; flex-direction: column; gap: 8px; }
+.chatlog { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow: auto; padding: 4px; }
+.msg { padding: 8px 12px; border-radius: var(--radius-md); font-size: 14px; max-width: 90%; }
+.msg.user { align-self: flex-end; background: var(--brand-strong); color: var(--brand-contrast); }
+.msg.assistant { align-self: flex-start; background: var(--raised); border: 1px solid var(--line); }
+.chatinput { display: flex; gap: 8px; }
+
+/* --- forms ------------------------------------------------------------- */
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.field label { font: 500 var(--text-xs)/1.4 var(--font-sans); color: var(--muted); }
+.field label .req { color: var(--fail-ink); margin-left: var(--space-1); }
+input[type="text"], input[type="number"], textarea, select {
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md);
+  color: var(--text); padding: 8px 10px; font: 14px/1.4 var(--font-sans); width: 100%;
+}
+textarea { resize: vertical; min-height: 90px; }
+pre.md { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px; overflow: auto; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; }
+
+/* rendered-markdown document (tailored CV): product typography, 65ch reading measure */
+.md-doc { max-width: 65ch; font-size: 14px; line-height: 1.6; }
+.md-doc > :first-child { margin-top: 0; }
+.md-doc > :last-child { margin-bottom: 0; }
+.md-doc h1 { font: 600 20px/1.3 var(--font-display); letter-spacing: -.01em; margin: 20px 0 8px; }
+.md-doc h2 { font: 600 17px/1.3 var(--font-display); letter-spacing: -.01em; margin: 18px 0 6px; }
+.md-doc h3 { font: 600 15px/1.3 var(--font-sans); margin: 14px 0 4px; }
+.md-doc p { margin: 8px 0; }
+.md-doc ul, .md-doc ol { margin: 8px 0; padding-left: 20px; }
+.md-doc li { margin: 4px 0; }
+.md-doc strong { font-weight: 600; }
+.md-doc code { font: 12px/1.5 var(--font-mono); background: var(--raised); padding: 1px 5px; border-radius: 4px; }
+.md-doc hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+.md-doc blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid var(--line); color: var(--muted); }
+
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.toast {
+  position: fixed; bottom: 20px; right: 20px; display: flex; align-items: center; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: 12px 16px; box-shadow: var(--shadow-hover); z-index: 50;
+  animation: toast-in var(--duration-base) var(--ease-standard);
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+/* 5px pad + 14px icon = 24x24 hit target (WCAG 2.5.8 minimum) */
+.toast-close { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 5px; display: inline-flex; border-radius: var(--radius-sm); }
+.toast-close:hover { color: var(--text); }
+
+/* --- run console --------------------------------------------------------- */
+.run-console {
+  font-family: var(--font-mono); font-size: var(--text-sm);
+  background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: var(--space-3); max-height: 320px; overflow-y: auto;
+}
+.run-line { display: block; padding: var(--space-1) 0; color: var(--text); }
+.run-done { color: var(--pass-ink); }
+.run-failed { color: var(--fail-ink); }
+.run-running { color: var(--muted); }
+.run-message { color: var(--muted); }
+
+/* --- loading / error states --------------------------------------------- */
+.skeleton-block { display: flex; flex-direction: column; gap: 8px; }
+.skeleton {
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--raised) 25%,
+    color-mix(in oklch, var(--raised) 60%, var(--surface)) 37%,
+    var(--raised) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+.error-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--fail-ink); }
+.empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
+.empty-state p { margin: 0 0 12px; }
+
+/* --- confirm modal ------------------------------------------------------ */
+.modal-scrim {
+  position: fixed; inset: 0; background: var(--scrim); z-index: 100;
+  display: flex; align-items: center; justify-content: center; padding: var(--space-4);
+}
+.modal-panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal); padding: var(--space-5); max-width: 420px; width: 100%;
+}
+.modal-title { margin: 0 0 10px; font: 600 15px/1.3 var(--font-display); }
+.modal-body { color: var(--muted); font-size: var(--text-sm); margin-bottom: var(--space-4); }
+.modal-actions { justify-content: flex-end; }
