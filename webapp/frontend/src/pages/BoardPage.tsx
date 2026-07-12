@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import logoBanner from "../assets/logo-banner.png";
 import type { BoardJob, RunEvent } from "../types";
 import type { BoardPageProps } from "../contracts";
 import { COLUMN_STATUS } from "../contracts";
@@ -100,6 +101,7 @@ export function BoardPage({ onOpen }: BoardPageProps) {
       )}
       {!loading && !error && jobs.length === 0 && (
         <div className="empty-state">
+          <img className="empty-state-banner" src={logoBanner} alt="apply-it" />
           <p>No jobs yet — paste a JD in Intake</p>
           <button
             type="button"

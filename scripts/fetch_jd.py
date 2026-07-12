@@ -30,6 +30,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+from atomic_io import atomic_write_text  # noqa: E402
 from sources import config, liveness, store  # noqa: E402
 from sources.liveness import LivenessResult  # noqa: E402
 
@@ -96,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     jd_path = job_dir / "jd.txt"
     should_write, write_reason = decide_write(jd_path, result, overwrite=args.overwrite)
     if should_write:
-        jd_path.write_text(result.text, encoding="utf-8")
+        atomic_write_text(jd_path, result.text)
 
     payload = {
         "verdict": result.verdict,

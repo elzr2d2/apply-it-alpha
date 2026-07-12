@@ -38,9 +38,22 @@ def build_prompt(run_dir: Path, iteration: int) -> str:
     return f"{head}\n\n{protocol}"
 
 
+# Headless sessions have no interactive approver: acceptEdits alone auto-denies every
+# shell command, which stalls verification and commits (alpha-phase2 run 2026-07-11,
+# blocked exit 2). Scope: git inspect+commit, Python/pytest, npm (check_release.py needs
+# it). Deliberately absent: git push, deletes, network tools. Guardrail hooks still fire
+# inside each session and remain authoritative.
+HEADLESS_ALLOWED_TOOLS = [
+    "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)",
+    "Bash(git add:*)", "Bash(git commit:*)",
+    "Bash(py:*)", "Bash(python:*)", "Bash(npm:*)",
+]
+
+
 def build_command(claude_cmd: str, prompt: str) -> list[str]:
     return shlex.split(claude_cmd) + [
-        "-p", prompt, "--permission-mode", "acceptEdits", "--output-format", "json"]
+        "-p", prompt, "--permission-mode", "acceptEdits", "--output-format", "json",
+        "--allowedTools", *HEADLESS_ALLOWED_TOOLS]
 
 
 def run_iteration(claude_cmd: str, run_dir: Path, iteration: int) -> int:
@@ -118,6 +131,9 @@ def loop(args, run_dir: Path) -> int:
             print(f"APPLYIT_LOOP_ITER={iteration} {' '.join(cmd[:1] + cmd[3:])}")
             continue
         print(f"[agent_loop] iteration {iteration} starting")
+        # A re-run reuses iteration numbers; a leftover status.json would masquerade
+        # as this iteration's verdict.
+        (run_dir / "status.json").unlink(missing_ok=True)
         rc = run_iteration(args.claude_cmd, run_dir, iteration)
         status = read_status(run_dir)
         if rc != 0 or status is None or int(status.get("iteration", -1)) != iteration:

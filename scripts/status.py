@@ -4,6 +4,8 @@ import json, sys
 from datetime import date
 from pathlib import Path
 
+from atomic_io import atomic_write_text, job_lock
+
 ROOT = Path(__file__).resolve().parent.parent
 VALID = {"found","to_apply","applied","waiting","hr_contacted","interview",
          "offer","rejected","follow_up_needed","skipped"}
@@ -23,23 +25,24 @@ def update_status(job_id: str, new: str, next_action: str = "", next_date: str |
     if not meta_path.exists():
         raise FileNotFoundError(f"no job folder for id {job_id}")
 
-    today = date.today().isoformat()
-    meta = json.loads(meta_path.read_text())
-    meta["status"] = new
-    meta.setdefault("status_history", []).append({"status": new, "date": today})
-    if next_action: meta["next_action"] = next_action
-    if next_date: meta["next_action_date"] = next_date
-    meta_path.write_text(json.dumps(meta, indent=2))
+    with job_lock(job_id):
+        today = date.today().isoformat()
+        meta = json.loads(meta_path.read_text())
+        meta["status"] = new
+        meta.setdefault("status_history", []).append({"status": new, "date": today})
+        if next_action: meta["next_action"] = next_action
+        if next_date: meta["next_action_date"] = next_date
+        atomic_write_text(meta_path, json.dumps(meta, indent=2))
 
-    p = ROOT / "data" / "jobs.json"
-    jobs = json.loads(p.read_text()) if p.exists() else []
-    for j in jobs:
-        if j.get("id") == job_id:
-            j.update({"status": new})
-            j.setdefault("status_history", []).append({"status": new, "date": today})
-            if next_action: j["next_action"] = next_action
-            if next_date: j["next_action_date"] = next_date
-    p.write_text(json.dumps(jobs, indent=2))
+        p = ROOT / "data" / "jobs.json"
+        jobs = json.loads(p.read_text()) if p.exists() else []
+        for j in jobs:
+            if j.get("id") == job_id:
+                j.update({"status": new})
+                j.setdefault("status_history", []).append({"status": new, "date": today})
+                if next_action: j["next_action"] = next_action
+                if next_date: j["next_action_date"] = next_date
+        atomic_write_text(p, json.dumps(jobs, indent=2))
     return meta
 
 def main():

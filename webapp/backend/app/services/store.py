@@ -22,6 +22,7 @@ from typing import Any, Optional
 
 from .. import config
 from ..models import STATUSES
+from ..vendor.atomic_io import atomic_write_text, job_lock
 
 # kind -> filename inside jobs/<id>/
 ARTIFACT_FILES = {
@@ -48,9 +49,7 @@ def _read_jobs_file() -> list[dict]:
 
 
 def _write_jobs_file(jobs: list[dict]) -> None:
-    path = config.jobs_json_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(jobs, indent=2) + "\n", encoding="utf-8")
+    atomic_write_text(config.jobs_json_path(), json.dumps(jobs, indent=2) + "\n")
 
 
 def _meta_path(job_id: str) -> Path:
@@ -68,9 +67,7 @@ def _read_meta(job_id: str) -> dict:
 
 
 def _write_meta(job_id: str, meta: dict) -> None:
-    p = _meta_path(job_id)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    atomic_write_text(_meta_path(job_id), json.dumps(meta, indent=2) + "\n")
 
 
 def _enrich(job: dict) -> dict:
@@ -108,8 +105,8 @@ def write_artifact(job_id: str, kind: str, content: str) -> None:
     p = artifact_path(job_id, kind)
     if p is None:
         raise ValueError(f"invalid job_id/kind: {job_id}/{kind}")
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(content, encoding="utf-8")
+    with job_lock(job_id):
+        atomic_write_text(p, content)
 
 
 # --------------------------------------------------------------------------- sqlite mirror
@@ -227,31 +224,34 @@ def update_status(conn: sqlite3.Connection, job_id: str, new_status: str,
     """
     if new_status not in STATUSES:
         raise ValueError(f"unknown status {new_status!r}")
-    jobs = _read_jobs_file()
-    target = next((j for j in jobs if j["id"] == job_id), None)
-    if target is None:
-        raise FileNotFoundError(f"job {job_id} not in tracker")
+    with job_lock(job_id):
+        jobs = _read_jobs_file()
+        target = next((j for j in jobs if j["id"] == job_id), None)
+        if target is None:
+            raise FileNotFoundError(f"job {job_id} not in tracker")
 
-    today = datetime.now(timezone.utc).date().isoformat()
-    if target.get("status") != new_status:
-        history = target.setdefault("status_history", [])
-        history.append({"status": new_status, "date": today})
-    target["status"] = new_status
-    if next_action:
-        target["next_action"] = next_action
-    if next_date is not None:
-        target["next_action_date"] = next_date
-    _write_jobs_file(jobs)
+        today = datetime.now(timezone.utc).date().isoformat()
+        if target.get("status") != new_status:
+            history = target.setdefault("status_history", [])
+            history.append({"status": new_status, "date": today})
+        target["status"] = new_status
+        if next_action:
+            target["next_action"] = next_action
+        if next_date is not None:
+            target["next_action_date"] = next_date
 
-    meta = _read_meta(job_id)
-    if meta:
-        meta.update({k: target[k] for k in
-                     ("status", "status_history", "next_action", "next_action_date")
-                     if k in target})
-        _write_meta(job_id, meta)
+        # ADR-0008 §3: per-job files before the shared tracker, so an interruption leaves
+        # the job at worst ahead of jobs.json, never missing its own record.
+        meta = _read_meta(job_id)
+        if meta:
+            meta.update({k: target[k] for k in
+                         ("status", "status_history", "next_action", "next_action_date")
+                         if k in target})
+            _write_meta(job_id, meta)
+        _write_jobs_file(jobs)
 
-    upsert_job(conn, _enrich(target))
-    conn.commit()
+        upsert_job(conn, _enrich(target))
+        conn.commit()
     return target
 
 
@@ -285,9 +285,7 @@ def pending_master_path() -> Path:
 
 
 def stage_master(content: str) -> None:
-    p = pending_master_path()
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(content, encoding="utf-8")
+    atomic_write_text(pending_master_path(), content)
 
 
 def commit_master() -> dict:
@@ -324,13 +322,27 @@ def next_rev_no(conn: sqlite3.Connection, job_id: str, kind: str) -> int:
 
 def add_revision(conn: sqlite3.Connection, job_id: str, kind: str, content_md: str,
                  origin: str = "manual", truth_audit: Optional[str] = None) -> dict:
-    rev_no = next_rev_no(conn, job_id, kind)
-    cur = conn.execute(
-        """INSERT INTO revision (job_id, kind, rev_no, content_md, created_at, origin, truth_audit, applied)
-           VALUES (?,?,?,?,?,?,?,0)""",
-        (job_id, kind, rev_no, content_md, _now(), origin, truth_audit),
-    )
-    conn.commit()
+    """Collision-free rev_no allocation (ADR-0008 §6): allocation + insert happen inside a
+    serialized write (per-job lock for this process, BEGIN IMMEDIATE across connections),
+    UNIQUE(job_id, kind, rev_no) enforces the invariant, and a constraint collision retries
+    once with a fresh number rather than overwriting."""
+    with job_lock(job_id):
+        for attempt in (0, 1):
+            try:
+                if not conn.in_transaction:
+                    conn.execute("BEGIN IMMEDIATE")
+                rev_no = next_rev_no(conn, job_id, kind)
+                cur = conn.execute(
+                    """INSERT INTO revision (job_id, kind, rev_no, content_md, created_at, origin, truth_audit, applied)
+                       VALUES (?,?,?,?,?,?,?,0)""",
+                    (job_id, kind, rev_no, content_md, _now(), origin, truth_audit),
+                )
+                conn.commit()
+                break
+            except sqlite3.IntegrityError:
+                conn.rollback()
+                if attempt == 1:
+                    raise
     return dict(conn.execute("SELECT * FROM revision WHERE id=?", (cur.lastrowid,)).fetchone())
 
 
@@ -400,17 +412,18 @@ def set_truth_audit(conn: sqlite3.Connection, job_id: str, verdict: str) -> dict
     this writes meta.json -- seeding one from the tracker row if the job has none yet -- and
     mirrors the change into sqlite, following `update_status`'s file-then-mirror idiom.
     """
-    jobs = _read_jobs_file()
-    target = next((j for j in jobs if j["id"] == job_id), None)
-    if target is None:
-        raise FileNotFoundError(f"job {job_id} not in tracker")
+    with job_lock(job_id):
+        jobs = _read_jobs_file()
+        target = next((j for j in jobs if j["id"] == job_id), None)
+        if target is None:
+            raise FileNotFoundError(f"job {job_id} not in tracker")
 
-    meta = _read_meta(job_id) or dict(target)
-    meta["truth_audit"] = verdict
-    _write_meta(job_id, meta)
+        meta = _read_meta(job_id) or dict(target)
+        meta["truth_audit"] = verdict
+        _write_meta(job_id, meta)
 
-    upsert_job(conn, _enrich(target))
-    conn.commit()
+        upsert_job(conn, _enrich(target))
+        conn.commit()
     return target
 
 
@@ -455,16 +468,15 @@ def create_job(conn: sqlite3.Connection, company: str, role: str, url: str = "",
         "next_action": "", "next_action_date": None, "notes": "",
         "files": {"jd": f"jobs/{job_id}/jd.txt"},
     }
-    jd_path = config.jobs_dir() / job_id / "jd.txt"
-    jd_path.parent.mkdir(parents=True, exist_ok=True)
-    jd_path.write_text(jd_text or "", encoding="utf-8")
-    _write_meta(job_id, meta)
+    with job_lock(job_id):
+        atomic_write_text(config.jobs_dir() / job_id / "jd.txt", jd_text or "")
+        _write_meta(job_id, meta)
 
-    jobs = _read_jobs_file()
-    if not any(j["id"] == job_id for j in jobs):
-        jobs.append(meta)
-        _write_jobs_file(jobs)
+        jobs = _read_jobs_file()
+        if not any(j["id"] == job_id for j in jobs):
+            jobs.append(meta)
+            _write_jobs_file(jobs)
 
-    upsert_job(conn, _enrich(meta))
-    conn.commit()
+        upsert_job(conn, _enrich(meta))
+        conn.commit()
     return meta

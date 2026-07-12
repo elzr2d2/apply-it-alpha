@@ -60,6 +60,19 @@ def test_prompt_iter1_uses_task_later_uses_handoff(loop_root):
     assert "handoff.md" in p2
 
 
+def test_build_command_includes_headless_shell_allowlist():
+    """Headless sessions have no interactive approver: acceptEdits alone auto-denies every
+    shell command (alpha-phase2 run 2026-07-11 blocked on this, exit 2). The supervisor must
+    pass a scoped --allowedTools list so verification and commits work unattended."""
+    cmd = agent_loop.build_command("claude", "prompt")
+    allowed = cmd[cmd.index("--allowedTools") + 1:]
+    for rule in ("Bash(git add:*)", "Bash(git commit:*)", "Bash(git status:*)",
+                 "Bash(py:*)", "Bash(python:*)", "Bash(npm:*)"):
+        assert rule in allowed
+    joined = " ".join(allowed)
+    assert "push" not in joined and "rm" not in joined
+
+
 # --- loop transitions, escalation, caps, lock ---
 
 def scripted(loop_root, run_id, script):
@@ -128,6 +141,18 @@ def test_stale_iteration_status_counts_as_failure(loop_root, monkeypatch):
         (0, {"state": "done", "iteration": 99, "reason": "stale"})] * 3)
     monkeypatch.setattr(agent_loop, "run_iteration", fake)
     assert agent_loop.main(["--run-id", "r1"]) == 3
+
+
+def test_stale_status_from_previous_run_is_cleared(loop_root, monkeypatch):
+    """Re-running a blocked/done run reuses iteration numbers, so a leftover status.json
+    (state=blocked, iteration=1) would masquerade as the new iteration 1's verdict. The
+    supervisor must clear it before each iteration; an iteration that writes nothing is
+    then a failure, not a phantom 'blocked'."""
+    run_dir = make_run(loop_root)
+    (run_dir / "status.json").write_text(json.dumps(
+        {"state": "blocked", "iteration": 1, "reason": "previous run"}), encoding="utf-8")
+    monkeypatch.setattr(agent_loop, "run_iteration", lambda *a, **k: 0)
+    assert agent_loop.main(["--run-id", "r1", "--max-iters", "1"]) == 4
 
 
 def test_max_iters_exit_4(loop_root, monkeypatch):

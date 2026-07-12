@@ -278,6 +278,7 @@ pre.md { background: var(--bg); border: 1px solid var(--line); border-radius: va
 .error-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--fail-ink); }
 .empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
 .empty-state p { margin: 0 0 12px; }
+.empty-state-banner { max-width: 320px; width: 100%; height: auto; margin: 0 auto 20px; border-radius: var(--radius-lg); display: block; }
 
 /* --- confirm modal ------------------------------------------------------ */
 .modal-scrim {

@@ -9,7 +9,7 @@ import pytest
 from app import config
 
 VENDOR_DIR = Path(__file__).resolve().parents[1] / "app" / "vendor"
-MODULES = ["positioning.py", "discovery.py", "render.py"]
+MODULES = ["positioning.py", "discovery.py", "render.py", "atomic_io.py"]
 
 
 @pytest.mark.parametrize("name", MODULES)
