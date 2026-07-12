@@ -1,6 +1,4 @@
-# apply-it (public)
-
-**It cannot lie on your CV, and it cannot submit without you — enforced by tests, not promises.**
+# apply-it
 
 **Version: alpha-0.1**
 
