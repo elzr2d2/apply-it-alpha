@@ -1,0 +1,48 @@
+# SAMPLE DATA — fictional persona "Alex Doe" preferences. Not real. apply-it-public demo.
+# Positioning anchor (see .planning/POSITIONING-SPEC.md).
+# Primary framing: AI Automation Engineer with an automation/quality foundation.
+# Anchor mode when JD signal is weak: "AI SDLC / DevTools".
+positioning_headline: "AI Automation Engineer | Agentic AI Workflows | GenAI for SDLC & Engineering Productivity"
+
+target_roles:
+  - AI Engineer
+  - Applied AI Engineer
+  - GenAI Engineer
+  - Agentic AI Engineer
+  - AI Automation Engineer
+  - AI Productivity Engineer
+
+# Only when the role centers on workflows, AI tooling, enterprise automation,
+# AI agents, or engineering productivity — NOT deep ML research.
+stretch_roles:
+  - AI Solution Architect
+  - GenAI Solution Architect
+
+must_have:
+  - full-time
+  - AI / automation focus (not majority manual QA)
+nice_to_have:
+  - agentic / GenAI workflow ownership
+  - Playwright / TypeScript stack
+  - CI/CD ownership
+dealbreakers:
+  - majority manual testing
+  - short-term contract only
+  - pure ML research / model-training role (no real hands-on backing)
+locations: [remote, "Springfield area"]
+seniority: mid-senior
+core_skills: [Python, TypeScript, agentic workflows, MCP/CLI, Playwright, pytest, REST APIs, SQL]
+
+# Gmail validation: auto (use tools if available, else degrade), manual (never use tools, ask human), or off (skip validation)
+gmail_validation: manual
+
+# Integrity guardrails — do NOT claim these without real hands-on commercial experience:
+do_not_claim:
+  - ML Engineer
+  - Deep Learning Engineer
+  - LLM Expert
+  - model training experience
+  - fine-tuning expertise
+  - Enterprise AI Architect
+
+# SAMPLE DATA — end of fictional demo preferences for "Alex Doe". apply-it-public demo.

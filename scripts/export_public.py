@@ -88,6 +88,7 @@ WEBAPP_EXCLUDE_WITHIN = [
 DEMO_FILE_INJECTIONS = [
     ("demo/profile/cv_master.example.md", "profile/cv_master.example.md"),
     ("demo/profile/preferences.example.yaml", "profile/preferences.example.yaml"),
+    ("demo/profile/cover_letter_voice.example.md", "profile/cover_letter_voice.example.md"),
     ("demo/data/jobs.json", "data/jobs.json"),
 ]
 # every subdirectory under demo/jobs/ is copied to jobs/<same-name>/

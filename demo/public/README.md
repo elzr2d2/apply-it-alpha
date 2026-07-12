@@ -2,6 +2,8 @@
 
 **It cannot lie on your CV, and it cannot submit without you — enforced by tests, not promises.**
 
+**Version: alpha-0.1**
+
 apply-it is a personal job-application assistant. This public snapshot ships two products from one
 repo, both runnable out of the box in demo/mock mode with fictional data and zero API keys:
 
@@ -15,11 +17,19 @@ This is a sanitized export of a private daily-driver repo — see "Snapshot, not
      here. (Left as a placeholder deliberately — no real screen capture is bundled with this
      export.) -->
 
+## Prerequisites
+
+- **Python 3.11+.** Commands below use Windows' `py` launcher — on macOS/Linux substitute
+  `python3` (e.g. `python3 webapp/dev.py`).
+- **Node.js 18+** (with `npm`) — for the webapp frontend only; the agent product needs no Node.
+- **Claude Code CLI** — only for the agent product's `/apply` workflow and the opt-in
+  `--live`/`cli` AI modes. Demo/mock mode needs no CLI, no API key, and no `.env`.
+
 ## Quickstart — webapp (demo mode, no keys)
 
 ```powershell
-pip install -r webapp/backend/requirements.txt
-cd webapp/frontend && npm install && cd ../..
+py -m pip install -r webapp/backend/requirements.txt
+cd webapp/frontend; npm install; cd ../..
 py webapp/dev.py
 ```
 
@@ -34,6 +44,17 @@ Want to explore with the six fictional sample jobs instead of an empty board fir
 py webapp/dev.py --demo
 ```
 
+One demo job (Globex) ships with the full artifact set — analysis, tailored CV, cover letter,
+truth-audit PASS — the rest sit at earlier pipeline stages, so the board shows a realistic mix.
+
+Demo data does not mean mock-only AI: the data-root and AI-mode flags compose, so the same demo
+board can run against a real model (see "`--live` / `--api` modes" below):
+
+```powershell
+py webapp/dev.py --demo --api    # demo data + real Anthropic SDK calls (costed, needs key)
+py webapp/dev.py --demo --live   # demo data + your local `claude` CLI
+```
+
 The webapp is loopback-only and drafts-only by construction — 8 charter invariants (no submit
 route, no mail route, loopback bind only, gated master-CV writes, drafts-only, AI keys backend-only,
 no scraping, fresh per-job submit approval) are re-implemented as backend code and locked by
@@ -42,10 +63,12 @@ no scraping, fresh per-job submit approval) are re-implemented as backend code a
 
 ## Quickstart — agent product (demo mode, no keys)
 
-```bash
-pip install -e .
-python scripts/server.py
+```powershell
+py -m pip install -e ".[dev]"
+py scripts/server.py
 ```
+
+(`[dev]` pulls in pytest + Hypothesis so the guardrail suite below runs out of the box.)
 
 Open the URL it prints. You'll see the Pipeline Console dashboard seeded with the same six
 fictional demo jobs for a fictional persona, "Alex Doe" (`alex.doe@example.com`), across a
@@ -55,8 +78,9 @@ collapsible Closed rail). The chat dock in the console runs a fixed command pale
 demo mode produces drafts against the sample data only. There is no free-text-to-shell command,
 and no command in the palette ever submits or sends anything (see Guardrails below).
 
-To use it on your own job search, replace the `.example` files under `profile/` with your own
-truthful details, then open the repo in Claude Code for the `/apply` product workflow.
+To use it on your own job search, copy each `profile/*.example` file to its real name —
+`cv_master.md`, `preferences.yaml`, `cover_letter_voice.md` — and fill in your own truthful
+details, then open the repo in Claude Code for the `/apply` product workflow.
 
 ## Architecture
 
@@ -115,10 +139,11 @@ Every safety claim below has a real, running test in this export — click throu
 - **Loopback-only.** The webapp backend binds `127.0.0.1` only — never `0.0.0.0` — so it is never
   reachable from another machine on your network, also locked by `test_charter.py`.
 
-Run the whole suite yourself:
+Run the whole suite yourself (pytest comes from the agent quickstart's `".[dev]"` install; the
+webapp suite additionally needs the webapp quickstart's backend deps):
 
-```bash
-python -m pytest                        # agent product
+```powershell
+py -m pytest                            # agent product
 py -m pytest webapp/backend/tests       # webapp (incl. charter tests)
 ```
 
@@ -126,7 +151,8 @@ py -m pytest webapp/backend/tests       # webapp (incl. charter tests)
 
 Demo/mock mode (the default for both products) never calls Claude, never calls a network API, and
 never writes outside its own data root. Both products offer an explicit opt-in for real model
-calls, never the default and never exercised by their test suites:
+calls, never the default and never exercised by their test suites. Mode flags compose with the
+demo data root — `py webapp/dev.py --demo --api` runs the sample board against a real model:
 
 - Agent product: `--live` on `scripts/server.py` shells out to the Claude Code CLI headlessly and
   runs the real product agents. `--live` discovery (`scripts/sources/`) additionally needs your own

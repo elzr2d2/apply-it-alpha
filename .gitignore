@@ -4,7 +4,12 @@ __pycache__/
 .DS_Store
 .tmp/
 /jobs/
-/profile/
+# real profile/ content is personal data and never tracked; only the fictional *.example.*
+# starter files are re-included so a fresh clone has templates to copy from (README quickstarts)
+/profile/*
+!/profile/cv_master.example.md
+!/profile/preferences.example.yaml
+!/profile/cover_letter_voice.example.md
 .planning/
 .gstack/
 # webapp runtime SQLite db (regenerated from demo data on boot)

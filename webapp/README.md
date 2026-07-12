@@ -11,7 +11,7 @@ re-implemented as backend code and locked by `webapp/backend/tests/test_charter.
 ## Quickstart (fresh start — no config, mock mode, no key)
 
 ```powershell
-# 1. backend deps: pip install -r webapp/backend/requirements.txt
+# 1. backend deps: py -m pip install -r webapp/backend/requirements.txt
 #    (fastapi, uvicorn, pydantic, python-docx, fpdf2, pyyaml — the backend is self-contained,
 #    it does not import from the repo's scripts/ dir). Frontend deps:
 cd webapp/frontend; npm install; cd ../..
@@ -25,7 +25,7 @@ Or run the two halves yourself:
 
 ```powershell
 py webapp/backend/run.py --port 8000      # FastAPI, 127.0.0.1 only
-cd webapp/frontend && npm run dev          # Vite dev server, proxies /api → :8000
+cd webapp/frontend; npm run dev            # Vite dev server, proxies /api → :8000
 ```
 
 No `.env`, no API key, and no ambient config are required for this to work: the first boot
@@ -45,6 +45,10 @@ py webapp/dev.py --demo
 
 Status drags and other writes in demo mode mutate the checked-in `demo/` sample pack directly;
 run `git checkout demo/` to reset it back to its original contents.
+
+Demo data composes with the AI-mode flags below: `py webapp/dev.py --demo --api` (real Anthropic
+SDK calls, needs `ANTHROPIC_API_KEY`) or `py webapp/dev.py --demo --live` (local `claude` CLI)
+run the same sample board against a real model instead of the mock.
 
 **Real data root (opt-in, confirmed).** To run the webapp against the repo's REAL
 `profile/` + `data/jobs.json` + `jobs/` tree (equivalent to `APPLYIT_DATA_ROOT=.`), pass
@@ -111,6 +115,7 @@ FAIL, never PASS.
 ## Tests
 
 ```powershell
+py -m pip install pytest               # once — test-only dep, kept out of requirements.txt
 py -m pytest webapp/backend/tests      # charter + route + diff + adjust + ai/audit + extraction smoke
 ```
 
